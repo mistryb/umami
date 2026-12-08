@@ -13,6 +13,7 @@
   "engines": {
     "pnpm": "12.3.4"
   },
+  "packageManager": "pnpm@12.3.4",
   "scripts": {
     "dev": "dotenv run -q -- next dev --turbo",
     "build": "npm-run-all check:env build:db check:db build:tracker build:recorder build:geo build:openapi build:packages build:app",
