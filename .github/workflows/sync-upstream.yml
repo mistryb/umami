@@ -1,0 +1,22 @@
+# Pulls the latest umami-software/umami master into this fork once a day.
+# Laravel Cloud deploys every push to master, so this keeps the instance up to date.
+# Needs secret UPSTREAM_SYNC_TOKEN: a fine-grained PAT for this repo with
+# Contents: read/write and Workflows: read/write (GITHUB_TOKEN can't push upstream workflow changes).
+name: Sync from upstream
+
+on:
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    if: github.repository == 'mistryb/umami'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge upstream master
+        env:
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+        run: gh repo sync "$GITHUB_REPOSITORY" --branch master
