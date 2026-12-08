@@ -1,8 +1,8 @@
 # Pulls the latest umami-software/umami master into this fork once a day.
 # Laravel Cloud deploys every push to master, so this keeps the instance up to date.
-# Fork-only changes: this workflow, .github/scripts/, package.json "packageManager" and the
-# packageManagerDependencies block at the top of pnpm-lock.yaml (both regenerated after every merge
-# from upstream's engines.pnpm, so Laravel Cloud builds with a pinned pnpm and --frozen-lockfile).
+# Fork-only changes: this workflow, .github/scripts/, and package.json "packageManager"
+# (re-pinned to upstream's engines.pnpm after every merge). pnpm-lock.yaml stays upstream's:
+# the Cloud build passes --config.pm-on-fail=ignore so pnpm doesn't want to lock itself.
 # Needs secret UPSTREAM_SYNC_TOKEN: a fine-grained PAT for this repo with
 # Contents: read/write and Workflows: read/write (GITHUB_TOKEN can't push upstream workflow changes).
 name: Sync from upstream
@@ -25,10 +25,6 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
       - name: Merge upstream master and re-pin pnpm
         run: |
           git config user.name "github-actions[bot]"
@@ -42,9 +38,7 @@ jobs:
           # Upstream wins any conflict (our only overlap is package.json); the pin is re-applied below.
           git merge --no-edit -X theirs upstream/master
           node .github/scripts/pin-package-manager.cjs
-          npm install -g --allow-scripts=pnpm "pnpm@$(node -p 'require("./package.json").engines.pnpm')"
-          pnpm install --lockfile-only --no-frozen-lockfile
-          pnpm install --lockfile-only --frozen-lockfile   # fails the run if the lockfile is still inconsistent
+          git checkout upstream/master -- pnpm-lock.yaml
           git add package.json pnpm-lock.yaml
-          git diff --cached --quiet || git commit -m "Pin pnpm to upstream engines.pnpm"
+          git diff --cached --quiet || git commit -m "Pin packageManager to upstream engines.pnpm"
           git push origin HEAD:master
