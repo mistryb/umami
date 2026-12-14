@@ -3042,6 +3042,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/websites/{websiteId}/stripe': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the Stripe connection of a website
+     * @description Returns whether a Stripe account is connected, without the key itself.
+     */
+    get: operations['getWebsiteStripeConnection'];
+    put?: never;
+    /**
+     * Connect Stripe to a website
+     * @description Checks a Stripe secret or restricted key against Stripe, then stores it encrypted.
+     */
+    post: operations['saveWebsiteStripeConnection'];
+    /**
+     * Disconnect Stripe from a website
+     * @description Deletes the stored Stripe key.
+     */
+    delete: operations['deleteWebsiteStripeConnection'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/stripe/stats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Stripe revenue for a website
+     * @description Reads payments, refunds, fees and MRR from the connected Stripe account for the date range, with visitors from the same range.
+     */
+    get: operations['getWebsiteStripeStats'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/websites/{websiteId}/transfer': {
     parameters: {
       query?: never;
@@ -3256,6 +3304,67 @@ export interface components {
       replayEnabled?: boolean;
       /** @description Fraction of sessions to record for replay, from 0 to 1. */
       sampleRate?: number;
+    };
+    StripeConnection: {
+      connected: boolean;
+      connection: {
+        accountId: string | null;
+        accountName: string | null;
+        connectedAt: string;
+        /** @description The key prefix and last four characters. */
+        keyHint: string;
+        livemode: boolean;
+      } | null;
+    };
+    StripeStats: {
+      charges:
+        | {
+            [key: string]: unknown;
+          }[]
+        | null;
+      chart: {
+        [key: string]: {
+          gross: number;
+          net: number;
+          t: string;
+        }[];
+      };
+      /** @description Totals for the comparison period. */
+      comparison: {
+        [key: string]: {
+          disputes: number;
+          fees: number;
+          gross: number;
+          net: number;
+          payments: number;
+          refunds: number;
+        };
+      };
+      /** @description Currencies seen, busiest first. */
+      currencies: string[];
+      missingPermissions: string[];
+      mrr: {
+        [key: string]: {
+          amount: number;
+          subscriptions: number;
+        };
+      } | null;
+      newCustomers: number | null;
+      previousVisitors: number;
+      /** @description Totals per currency, in whole units. */
+      totals: {
+        [key: string]: {
+          disputes: number;
+          fees: number;
+          gross: number;
+          net: number;
+          payments: number;
+          refunds: number;
+        };
+      };
+      truncated: boolean;
+      /** @description Unique visitor counts for the selected period. */
+      visitors: number;
     };
     TimeSeriesPoint: {
       /** @description Bucket start (ISO date/time). */
@@ -24944,6 +25053,264 @@ export interface operations {
            *         "code": "unauthorized",
            *         "message": "Unauthorized.",
            *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsiteStripeConnection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The Stripe connection. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StripeConnection'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  saveWebsiteStripeConnection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @description A Stripe secret (sk_) or restricted (rk_) key. */
+          apiKey: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Stripe connected. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StripeConnection'];
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Server error. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "server-error",
+           *         "message": "Server error.",
+           *         "status": 500
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  deleteWebsiteStripeConnection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Stripe disconnected. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Ok'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsiteStripeStats: {
+    parameters: {
+      query?: {
+        /** @description Comparison period: prev for the previous period or yoy for the same period last year. */
+        compare?: 'prev' | 'yoy';
+        /** @description End of the date range as a Unix timestamp in milliseconds. */
+        endAt?: number;
+        /** @description End of the date range as an ISO 8601 date or date-time. */
+        endDate?: string;
+        /** @description Start of the date range as a Unix timestamp in milliseconds. */
+        startAt?: number;
+        /** @description Start of the date range as an ISO 8601 date or date-time. */
+        startDate?: string;
+        /** @description IANA time zone used to interpret dates and group results, for example America/New_York. */
+        timezone?: string;
+        /** @description Time interval used to group results: minute, hour, day, month, or year. */
+        unit?: string;
+      };
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Stripe revenue for the range. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StripeStats'];
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Server error. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "server-error",
+           *         "message": "Server error.",
+           *         "status": 500
            *       }
            *     }
            */

@@ -3,6 +3,7 @@ import {
   Bug,
   ChartPie,
   Clock,
+  CreditCard,
   Eye,
   Flame,
   Megaphone,
@@ -167,6 +168,12 @@ export function useWebsiteNavItems(websiteId: string) {
           label: t(labels.revenue),
           icon: <Money />,
           path: renderPath('/revenue'),
+        },
+        {
+          id: 'stripe',
+          label: 'Stripe',
+          icon: <CreditCard />,
+          path: renderPath('/stripe'),
         },
         {
           id: 'attribution',
