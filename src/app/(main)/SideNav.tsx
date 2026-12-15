@@ -19,6 +19,7 @@ import { useGlobalState, useMessages, useNavigation } from '@/components/hooks';
 import {
   Globe,
   Grid2x2,
+  Layers,
   LayoutDashboard,
   LinkIcon,
   PanelLeft,
@@ -41,6 +42,8 @@ export function SideNav(props: any) {
             path: '/dashboard',
             icon: <PanelsLeftBottom />,
           },
+          // Fork-only: traffic across all websites (src/app/(main)/overview).
+          { id: 'overview', label: 'All websites', path: '/overview', icon: <Layers /> },
         ]
       : []),
     {

@@ -730,6 +730,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get traffic across all my websites
+     * @description Adds up views, visitors, visits, bounces and visit time across every website the signed-in user can see, with each website's own figures and the top pages, referrers and countries overall.
+     */
+    get: operations['getWebsitesOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/pixels': {
     parameters: {
       query?: never;
@@ -3577,6 +3597,96 @@ export interface components {
       page: number;
       /** @description Number of results per page. */
       pageSize: number;
+    };
+    WebsitesOverview: {
+      chart: {
+        /** @description Pageview counts for the selected period. */
+        pageviews: {
+          x: string;
+          y: number;
+        }[];
+        sessions: {
+          x: string;
+          y: number;
+        }[];
+      };
+      countries: {
+        /** @description Set when the row comes from one website only. */
+        websiteId?: string;
+        x: string;
+        y: number;
+      }[];
+      /** @description Top pages, as domain and path. */
+      pages: {
+        /** @description Set when the row comes from one website only. */
+        websiteId?: string;
+        x: string;
+        y: number;
+      }[];
+      referrers: {
+        /** @description Set when the row comes from one website only. */
+        websiteId?: string;
+        x: string;
+        y: number;
+      }[];
+      /** @description All websites added together. */
+      totals: {
+        /** @description Number of visits with only one pageview. */
+        bounces: number;
+        /** @description Totals for the comparison period. */
+        comparison: {
+          /** @description Number of visits with only one pageview. */
+          bounces: number;
+          /** @description Pageview counts for the selected period. */
+          pageviews: number;
+          /** @description Total visit time in seconds. */
+          totaltime: number;
+          /** @description Unique visitor counts for the selected period. */
+          visitors: number;
+          /** @description Visit counts for the selected period. */
+          visits: number;
+        };
+        /** @description Pageview counts for the selected period. */
+        pageviews: number;
+        /** @description Total visit time in seconds. */
+        totaltime: number;
+        /** @description Unique visitor counts for the selected period. */
+        visitors: number;
+        /** @description Visit counts for the selected period. */
+        visits: number;
+      };
+      /** @description Each website, busiest first. */
+      websites: {
+        /** @description Number of visits with only one pageview. */
+        bounces: number;
+        /** @description Totals for the comparison period. */
+        comparison: {
+          /** @description Number of visits with only one pageview. */
+          bounces: number;
+          /** @description Pageview counts for the selected period. */
+          pageviews: number;
+          /** @description Total visit time in seconds. */
+          totaltime: number;
+          /** @description Unique visitor counts for the selected period. */
+          visitors: number;
+          /** @description Visit counts for the selected period. */
+          visits: number;
+        };
+        /** @description Domain name associated with the resource. */
+        domain: string | null;
+        /** @description Unique identifier of the resource. */
+        id: string;
+        /** @description Display name of the resource. */
+        name: string;
+        /** @description Pageview counts for the selected period. */
+        pageviews: number;
+        /** @description Total visit time in seconds. */
+        totaltime: number;
+        /** @description Unique visitor counts for the selected period. */
+        visitors: number;
+        /** @description Visit counts for the selected period. */
+        visits: number;
+      }[];
     };
     WebsiteStats: {
       /** @description Number of visits with only one pageview. */
@@ -8235,6 +8345,77 @@ export interface operations {
             /** @description Whether to sort results in descending order. */
             sortDescending?: boolean;
           };
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsitesOverview: {
+    parameters: {
+      query?: {
+        /** @description Comparison period: prev for the previous period or yoy for the same period last year. */
+        compare?: 'prev' | 'yoy';
+        /** @description End of the date range as a Unix timestamp in milliseconds. */
+        endAt?: number;
+        /** @description End of the date range as an ISO 8601 date or date-time. */
+        endDate?: string;
+        /** @description Start of the date range as a Unix timestamp in milliseconds. */
+        startAt?: number;
+        /** @description Start of the date range as an ISO 8601 date or date-time. */
+        startDate?: string;
+        /** @description IANA time zone used to interpret dates and group results, for example America/New_York. */
+        timezone?: string;
+        /** @description Time interval used to group results: minute, hour, day, month, or year. */
+        unit?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Traffic across all websites for the range. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WebsitesOverview'];
         };
       };
       /** @description Bad request. */
