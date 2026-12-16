@@ -30,6 +30,7 @@ import { PageviewsChart } from '@/components/metrics/PageviewsChart';
 import { percentFilter } from '@/lib/filters';
 import { decodePunycodeDomain, formatLongNumber, formatShortTime } from '@/lib/format';
 import type { OverviewMetric } from '@/lib/overview';
+import { OverviewSignups } from './OverviewSignups';
 
 const bounceRate = ({ visits, bounces }: { visits: number; bounces: number }) =>
   visits ? (Math.min(visits, bounces) / visits) * 100 : 0;
@@ -92,6 +93,7 @@ export function OverviewPage() {
                   <Heading size="2xl">{t(labels.websites)}</Heading>
                   <WebsitesTable websites={data.websites} showChange={showChange} />
                 </Panel>
+                <OverviewSignups />
                 <GridRow layout="three">
                   <Panel>
                     <OverviewList

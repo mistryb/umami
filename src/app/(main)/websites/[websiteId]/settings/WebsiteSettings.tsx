@@ -1,5 +1,6 @@
 import { Column } from '@umami/react-zen';
 import { Panel } from '@/components/common/Panel';
+import { SignupsConnectForm } from '../signups/SignupsConnectForm';
 import { StripeConnectForm } from '../stripe/StripeConnectForm';
 import { WebsiteData } from './WebsiteData';
 import { WebsiteEditForm } from './WebsiteEditForm';
@@ -21,6 +22,9 @@ export function WebsiteSettings({ websiteId }: { websiteId: string; openExternal
       </Panel>
       <Panel>
         <StripeConnectForm websiteId={websiteId} />
+      </Panel>
+      <Panel>
+        <SignupsConnectForm websiteId={websiteId} />
       </Panel>
       <Panel>
         <WebsiteShareForm websiteId={websiteId} />

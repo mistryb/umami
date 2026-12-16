@@ -12,6 +12,7 @@ import {
   Tag,
   User,
   UserPlus,
+  UsersRound,
   Video,
 } from '@/components/icons';
 import { Funnel, Gauge, Lightning, Magnet, Money, Network, Path, Target } from '@/components/svg';
@@ -174,6 +175,12 @@ export function useWebsiteNavItems(websiteId: string) {
           label: 'Stripe',
           icon: <CreditCard />,
           path: renderPath('/stripe'),
+        },
+        {
+          id: 'signups',
+          label: 'Sign-ups',
+          icon: <UsersRound />,
+          path: renderPath('/signups'),
         },
         {
           id: 'attribution',

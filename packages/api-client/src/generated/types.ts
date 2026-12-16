@@ -750,6 +750,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/overview/signups': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get sign-ups across all my websites
+     * @description Reads new and total users from the app behind every website the signed-in user can see that has a sign-ups endpoint connected, and adds them up.
+     */
+    get: operations['getWebsitesOverviewSignups'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/pixels': {
     parameters: {
       query?: never;
@@ -3042,6 +3062,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/websites/{websiteId}/signups': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the sign-ups endpoint of a website
+     * @description Returns whether a sign-ups endpoint is connected, without its token.
+     */
+    get: operations['getWebsiteSignupsConnection'];
+    put?: never;
+    /**
+     * Connect a sign-ups endpoint to a website
+     * @description Calls the website's sign-ups endpoint with the token, then stores both, the token encrypted.
+     */
+    post: operations['saveWebsiteSignupsConnection'];
+    /**
+     * Disconnect the sign-ups endpoint of a website
+     * @description Deletes the stored endpoint and token.
+     */
+    delete: operations['deleteWebsiteSignupsConnection'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/websites/{websiteId}/signups/stats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get sign-ups for a website
+     * @description Reads new and total users for the date range from the website's own app, with visitors from the same range.
+     */
+    get: operations['getWebsiteSignupsStats'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/websites/{websiteId}/stats': {
     parameters: {
       query?: never;
@@ -3324,6 +3392,33 @@ export interface components {
       replayEnabled?: boolean;
       /** @description Fraction of sessions to record for replay, from 0 to 1. */
       sampleRate?: number;
+    };
+    SignupsConnection: {
+      connected: boolean;
+      connection: {
+        connectedAt: string;
+        /** @description The token's last four characters. */
+        tokenHint: string;
+        /** @description The sign-ups endpoint on the website's app. */
+        url: string;
+      } | null;
+    };
+    SignupsStats: {
+      chart: {
+        x: string;
+        y: number;
+      }[];
+      /** @description Sign-ups in the range. */
+      newUsers: number;
+      /** @description Sign-ups in the comparison range. */
+      previousNewUsers: number;
+      /** @description Users at the end of the comparison range. */
+      previousTotal: number;
+      previousVisitors: number;
+      /** @description Users at the end of the range. */
+      total: number;
+      /** @description Unique visitor counts for the selected period. */
+      visitors: number;
     };
     StripeConnection: {
       connected: boolean;
@@ -3686,6 +3781,57 @@ export interface components {
         visitors: number;
         /** @description Visit counts for the selected period. */
         visits: number;
+      }[];
+    };
+    WebsitesOverviewSignups: {
+      chart: {
+        /** @description Data returned by the operation. */
+        data: {
+          x: string;
+          y: number;
+        }[];
+        /** @description Display name of the resource. */
+        name: string;
+        /** @description ID of the website. */
+        websiteId: string;
+      }[];
+      /** @description Websites that answered, added together. */
+      totals: {
+        /** @description Sign-ups in the range. */
+        newUsers: number;
+        /** @description Sign-ups in the comparison range. */
+        previousNewUsers: number;
+        /** @description Users at the end of the comparison range. */
+        previousTotal: number;
+        previousVisitors: number;
+        /** @description Users at the end of the range. */
+        total: number;
+        /** @description Unique visitor counts for the selected period. */
+        visitors: number;
+      };
+      /** @description Websites with no sign-ups endpoint connected. */
+      unconnected: number;
+      /** @description Each connected website, most sign-ups first. */
+      websites: {
+        /** @description Domain name associated with the resource. */
+        domain: string | null;
+        /** @description Why the website's app could not be read. */
+        error: string | null;
+        /** @description Unique identifier of the resource. */
+        id: string;
+        /** @description Display name of the resource. */
+        name: string;
+        /** @description Sign-ups in the range. */
+        newUsers: number;
+        /** @description Sign-ups in the comparison range. */
+        previousNewUsers: number;
+        /** @description Users at the end of the comparison range. */
+        previousTotal: number;
+        previousVisitors: number;
+        /** @description Users at the end of the range. */
+        total: number;
+        /** @description Unique visitor counts for the selected period. */
+        visitors: number;
       }[];
     };
     WebsiteStats: {
@@ -8416,6 +8562,77 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['WebsitesOverview'];
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsitesOverviewSignups: {
+    parameters: {
+      query?: {
+        /** @description Comparison period: prev for the previous period or yoy for the same period last year. */
+        compare?: 'prev' | 'yoy';
+        /** @description End of the date range as a Unix timestamp in milliseconds. */
+        endAt?: number;
+        /** @description End of the date range as an ISO 8601 date or date-time. */
+        endDate?: string;
+        /** @description Start of the date range as a Unix timestamp in milliseconds. */
+        startAt?: number;
+        /** @description Start of the date range as an ISO 8601 date or date-time. */
+        startDate?: string;
+        /** @description IANA time zone used to interpret dates and group results, for example America/New_York. */
+        timezone?: string;
+        /** @description Time interval used to group results: minute, hour, day, month, or year. */
+        unit?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Sign-ups across websites for the range. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WebsitesOverviewSignups'];
         };
       };
       /** @description Bad request. */
@@ -25094,6 +25311,266 @@ export interface operations {
            *         "code": "unauthorized",
            *         "message": "Unauthorized.",
            *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsiteSignupsConnection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The sign-ups connection. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignupsConnection'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  saveWebsiteSignupsConnection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @description The bearer token the endpoint expects. */
+          token: string;
+          /** @description The endpoint URL, e.g. https://example.com/api/umami/signups. */
+          url: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Sign-ups endpoint connected. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignupsConnection'];
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Server error. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "server-error",
+           *         "message": "Server error.",
+           *         "status": 500
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  deleteWebsiteSignupsConnection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Sign-ups endpoint disconnected. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Ok'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  getWebsiteSignupsStats: {
+    parameters: {
+      query?: {
+        /** @description Comparison period: prev for the previous period or yoy for the same period last year. */
+        compare?: 'prev' | 'yoy';
+        /** @description End of the date range as a Unix timestamp in milliseconds. */
+        endAt?: number;
+        /** @description End of the date range as an ISO 8601 date or date-time. */
+        endDate?: string;
+        /** @description Start of the date range as a Unix timestamp in milliseconds. */
+        startAt?: number;
+        /** @description Start of the date range as an ISO 8601 date or date-time. */
+        startDate?: string;
+        /** @description IANA time zone used to interpret dates and group results, for example America/New_York. */
+        timezone?: string;
+        /** @description Time interval used to group results: minute, hour, day, month, or year. */
+        unit?: string;
+      };
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Sign-ups for the range. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignupsStats'];
+        };
+      };
+      /** @description Bad request. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "bad-request",
+           *         "message": "Bad request.",
+           *         "status": 400
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Unauthorized. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "unauthorized",
+           *         "message": "Unauthorized.",
+           *         "status": 401
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Server error. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "error": {
+           *         "code": "server-error",
+           *         "message": "Server error.",
+           *         "status": 500
            *       }
            *     }
            */
